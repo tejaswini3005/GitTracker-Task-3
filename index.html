@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitTrack - GitHub Issues Tracker</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Our Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!--HEADER-->
+  <header>
+    <div class="header-inner">
+
+      <div class="logo">
+        <i class="fa-brands fa-github"></i>
+        Git<span>Tracker</span>
+      </div>
+
+      <div class="search-form">
+        <div class="search-wrap">
+          <i class="fa-solid fa-code-branch"></i>
+          <input
+            id="repoInput"
+            type="text"
+            placeholder="owner/repository  (e.g. facebook/react)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <button id="fetchBtn">
+          <i class="fa-solid fa-bolt"></i> Fetch
+        </button>
+      </div>
+
+      <div class="repo-meta" id="repoMeta" style="display:none">
+        <div class="repo-meta-item">
+          <i class="fa-solid fa-star"></i>
+          <span id="metaStars">—</span>
+        </div>
+        <div class="repo-meta-item">
+          <i class="fa-solid fa-code-fork"></i>
+          <span id="metaForks">—</span>
+        </div>
+        <div class="repo-meta-item">
+          <i class="fa-solid fa-circle-dot"></i>
+          <span id="metaOpen">—</span> open
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!--  MAIN  -->
+  <main id="mainContent">
+
+    <!-- HERO (shown before first search) -->
+    <div class="hero" id="hero">
+      <i class="fa-brands fa-github hero-icon"></i>
+      <h2>Track Issues <span>Visually</span></h2>
+      <p>Search any public GitHub repository and manage its issues on a live drag-and-drop board.</p>
+      <div class="hero-hints">
+        <span class="hint-chip" data-repo="facebook/react">facebook/react</span>
+        <span class="hint-chip" data-repo="microsoft/vscode">microsoft/vscode</span>
+        <span class="hint-chip" data-repo="vuejs/vue">vuejs/vue</span>
+        <span class="hint-chip" data-repo="torvalds/linux">torvalds/linux</span>
+      </div>
+    </div>
+
+    <!-- FILTER BAR (hidden until data loads) -->
+    <div class="filter-bar" id="filterBar" style="display:none">
+      <span class="filter-label"><i class="fa-solid fa-sliders"></i> Filter</span>
+
+      <div class="filter-input-wrap">
+        <i class="fa-solid fa-tag"></i>
+        <input id="filterLabel" type="text" placeholder="Label…" />
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <div class="filter-input-wrap">
+        <i class="fa-solid fa-user"></i>
+        <input id="filterAssignee" type="text" placeholder="Assignee…" />
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <div class="filter-input-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="filterKeyword" type="text" placeholder="Keyword…" />
+      </div>
+
+      <button class="clear-btn" id="clearFilters">
+        <i class="fa-solid fa-xmark"></i> Clear
+      </button>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board" id="board" style="display:none">
+
+      <!-- OPEN COLUMN -->
+      <div class="column" data-status="open" id="col-open">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-dot"></div>
+            <i class="fa-regular fa-circle-dot" style="color:var(--col-open);font-size:.8rem"></i>
+            Open
+          </div>
+          <span class="col-count" id="count-open">0</span>
+        </div>
+        <div class="col-body" id="body-open"></div>
+        <div class="load-more-wrap" id="more-open">
+          <button class="load-more-btn" data-col="open">
+            <i class="fa-solid fa-arrow-down"></i> Load more
+          </button>
+        </div>
+      </div>
+
+      <!-- IN REVIEW COLUMN -->
+      <div class="column" data-status="in-review" id="col-in-review">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-dot"></div>
+            <i class="fa-solid fa-eye" style="color:var(--col-review);font-size:.8rem"></i>
+            In Review
+          </div>
+          <span class="col-count" id="count-in-review">0</span>
+        </div>
+        <div class="col-body" id="body-in-review"></div>
+      </div>
+
+      <!-- CLOSED COLUMN -->
+      <div class="column" data-status="closed" id="col-closed">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-dot"></div>
+            <i class="fa-solid fa-circle-check" style="color:var(--col-closed);font-size:.8rem"></i>
+            Closed
+          </div>
+          <span class="col-count" id="count-closed">0</span>
+        </div>
+        <div class="col-body" id="body-closed"></div>
+        <div class="load-more-wrap" id="more-closed">
+          <button class="load-more-btn" data-col="closed">
+            <i class="fa-solid fa-arrow-down"></i> Load more
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /board -->
+
+  </main>
+
+  <!-- ── DETAIL PANEL BACKDROP ──────────────────────────── -->
+  <div class="panel-backdrop" id="panelBackdrop"></div>
+
+  <!-- ── DETAIL PANEL ───────────────────────────────────── -->
+  <div class="detail-panel" id="detailPanel">
+    <div class="panel-header">
+      <div style="flex:1">
+        <div class="panel-num" id="panelNum">#0</div>
+        <div class="panel-title" id="panelTitle">Issue Title</div>
+      </div>
+      <button class="panel-close" id="panelClose">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+
+  <!-- ── TOAST CONTAINER ────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+
+</body>
+</html>
